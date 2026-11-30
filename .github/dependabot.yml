@@ -22,6 +22,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@solidjs/testing-library"
         update-types: ["version-update:semver-major"]
+      # vite-plugin-solid (2.11.x) peers on @testing-library/jest-dom <=7;
+      # v8 breaks `npm ci` (lock out of sync). Remove once it accepts ^8.
+      - dependency-name: "@testing-library/jest-dom"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
