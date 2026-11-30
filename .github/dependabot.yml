@@ -14,6 +14,14 @@ updates:
     labels:
       - "dependencies"
       - "npm"
+    ignore:
+      # Solid 2 is blocked upstream: @astrojs/solid-js (7.1.x) and the stable
+      # vite-plugin-solid still peer on solid-js ^1. Remove once Astro ships
+      # Solid 2 support. 1.9.x patches keep flowing.
+      - dependency-name: "solid-js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@solidjs/testing-library"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
