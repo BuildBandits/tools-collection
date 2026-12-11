@@ -15,7 +15,7 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
-    "@astrojs/solid-js": "^7.1.6",
+    "@astrojs/solid-js": "^8.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "class-variance-authority": "^0.7.1",
