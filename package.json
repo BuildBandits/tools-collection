@@ -17,7 +17,7 @@
   "dependencies": {
     "@astrojs/solid-js": "^7.1.6",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "class-variance-authority": "^0.7.1",
     "client-zip": "^2.5.1",
     "fuse.js": "^7.5.0",
