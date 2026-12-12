@@ -32,8 +32,12 @@ export default function CsvViewer(props: Props) {
 
   const handleSort = (colIndex: number) => {
     if (sortCol() === colIndex) {
-      setSortDir((d) => d === 'asc' ? 'desc' : d === 'desc' ? null : 'asc')
-      if (sortDir() === null) setSortCol(null)
+      // Solid 2 reads lag writes: derive the next direction locally instead of
+      // reading sortDir() back after setting it.
+      const current = sortDir()
+      const next = current === 'asc' ? 'desc' : current === 'desc' ? null : 'asc'
+      setSortDir(next)
+      if (next === null) setSortCol(null)
     } else {
       setSortCol(colIndex)
       setSortDir('asc')

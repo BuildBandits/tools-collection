@@ -50,27 +50,36 @@ export default function SlugGenerator(props: Props) {
   ]
 
   // Live preview: regenerate slug whenever any input or option changes
-  createEffect(() => {
-    const text = input()
-    if (text === '') {
-      setOutput('')
-      setError(null)
-      return
-    }
-    const result = generateSlug(text, {
-      separator: separator(),
-      lowercase: lowercase(),
-      maxLength: maxLength(),
-      transliterate: transliterate(),
-    })
-    if (result.ok) {
-      setOutput(result.value)
-      setError(null)
-    } else {
-      setError(translateError(props.lang, result.error))
-      setOutput('')
-    }
-  })
+  createEffect(
+    () => {
+      const text = input()
+      if (text === '') return null
+      return {
+        result: generateSlug(text, {
+          separator: separator(),
+          lowercase: lowercase(),
+          maxLength: maxLength(),
+          transliterate: transliterate(),
+        }),
+        lang: props.lang,
+      }
+    },
+    (computed) => {
+      if (!computed) {
+        setOutput('')
+        setError(null)
+        return
+      }
+      const { result, lang } = computed
+      if (result.ok) {
+        setOutput(result.value)
+        setError(null)
+      } else {
+        setError(translateError(lang, result.error))
+        setOutput('')
+      }
+    },
+  )
 
   return (
     <div class="flex flex-col gap-4">

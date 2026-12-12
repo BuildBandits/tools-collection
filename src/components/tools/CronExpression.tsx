@@ -184,6 +184,8 @@ export default function CronExpression(props: Props) {
     return parts.join(' ')
   }
 
+  const refTime = () => new Date(scheduleRefTime() + ':00Z').getTime()
+
   const scheduleNext = createMemo(() => {
     const r = result()
     if (!r) return []
@@ -479,15 +481,15 @@ export default function CronExpression(props: Props) {
                     <ul class="flex flex-col gap-1">
                       <For each={schedulePrev()}>
                         {(date) => {
-                          const refDate = new Date(scheduleRefTime() + ':00Z')
-                          const diff = refDate.getTime() - date.getTime()
+                          // Read the reference time in JSX so the diff follows it
+                          const diff = () => refTime() - date.getTime()
                           return (
                             <li class="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-1.5 text-xs">
                               <span class="font-mono text-text-primary">
                                 {date.toISOString().replace('T', ' ').slice(0, 16)} UTC
                               </span>
                               <span class="text-text-muted">
-                                {phraseSets[props.lang].timeAgo(formatTimeDiff(diff))}
+                                {phraseSets[props.lang].timeAgo(formatTimeDiff(diff()))}
                               </span>
                             </li>
                           )
@@ -505,15 +507,14 @@ export default function CronExpression(props: Props) {
                     <ul class="flex flex-col gap-1">
                       <For each={scheduleNext()}>
                         {(date) => {
-                          const refDate = new Date(scheduleRefTime() + ':00Z')
-                          const diff = date.getTime() - refDate.getTime()
+                          const diff = () => date.getTime() - refTime()
                           return (
                             <li class="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-1.5 text-xs">
                               <span class="font-mono text-text-primary">
                                 {date.toISOString().replace('T', ' ').slice(0, 16)} UTC
                               </span>
                               <span class="text-text-muted">
-                                {phraseSets[props.lang].timeFromNow(formatTimeDiff(diff))}
+                                {phraseSets[props.lang].timeFromNow(formatTimeDiff(diff()))}
                               </span>
                             </li>
                           )

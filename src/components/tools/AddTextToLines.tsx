@@ -30,23 +30,22 @@ export default function AddTextToLines(props: Props) {
     getState: () => ({ input: input(), addition: addition(), position: position() }),
   })
 
-  const updateOutput = () => {
-    if (input() === '') {
-      setOutput('')
-      setError(null)
-      return
-    }
-    const result = addTextToLines(input(), addition(), position())
-    if (result.ok) {
-      setOutput(result.value)
-      setError(null)
-    } else {
-      setError(translateError(props.lang, result.error))
-      setOutput('')
-    }
-  }
-
-  createEffect(updateOutput)
+  // Compute tracks the inputs and derives the result; apply writes it.
+  createEffect(
+    () => (input() === '' ? null : addTextToLines(input(), addition(), position())),
+    (result) => {
+      if (!result) {
+        setOutput('')
+        setError(null)
+      } else if (result.ok) {
+        setOutput(result.value)
+        setError(null)
+      } else {
+        setError(translateError(props.lang, result.error))
+        setOutput('')
+      }
+    },
+  )
 
   return (
     <div class="flex flex-col gap-4">

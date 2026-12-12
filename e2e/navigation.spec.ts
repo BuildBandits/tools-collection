@@ -15,6 +15,38 @@ test.describe('Navigation', () => {
     await expect(page.locator('#tool-heading')).toContainText('Base64')
   })
 
+  test('tools keep working after client-side navigation between tools', async ({ page }) => {
+    // Solid 2 caches lazy tool modules by hydration key, and every page reuses
+    // the same keys: after a ClientRouter swap the next tool hydrated the
+    // previous tool's module, threw, and halted all reactivity.
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+
+    await page.goto('/en/tools/base64/', { waitUntil: 'networkidle' })
+    await page.locator('a[href="/en/tools/url-encoder/"]').first().click()
+    await expect(page).toHaveURL(/\/en\/tools\/url-encoder\//)
+    await expect(page.locator('#tool-heading')).toContainText('URL')
+
+    // Hydration after a ClientRouter swap is async: retry until the click
+    // lands on a hydrated button (it never does when hydration failed).
+    await expect(async () => {
+      await page.locator('[data-testid="textarea"]').first().fill('a b&c')
+      await page.getByRole('button', { name: 'Encode URL' }).click()
+      await expect(page.locator('[data-testid="output-panel"] textarea')).toHaveValue('a%20b&c', { timeout: 500 })
+    }).toPass({ timeout: 10000 })
+
+    await page.locator('a[href="/en/tools/base64/"]').first().click()
+    await expect(page).toHaveURL(/\/en\/tools\/base64\//)
+    // Back to an already visited tool: its hydration data must apply again
+    await expect(async () => {
+      await page.locator('[data-testid="textarea"]').first().fill('hi')
+      await page.getByRole('button', { name: 'Encode Base64' }).click()
+      await expect(page.locator('[data-testid="output-panel"] textarea')).toHaveValue('aGk=', { timeout: 500 })
+    }).toPass({ timeout: 10000 })
+
+    expect(errors).toEqual([])
+  })
+
   test('language dropdown switches language', async ({ page }) => {
     await page.goto('/en/', { waitUntil: 'networkidle' })
     await page.locator('[data-lang-dropdown] button').click()

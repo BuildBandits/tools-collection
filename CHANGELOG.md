@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 This changelog tracks the recent evolution of the project by published release and notable published commits.
 
+## Unreleased
+
+### Changed
+- **Solid 2.** The UI moved from Solid 1.9 to Solid 2.0 (`solid-js` 2.0.5, `@solidjs/web`, `@astrojs/solid-js` 8, `@solidjs/vite-plugin`, `@solidjs/testing-library` 1.0 RC). Tools look and behave as before.
+
+### Fixed
+- CSV Viewer: a third click on a column header now clears the sort.
+- Cron Expression: the "ago" and "from now" labels follow a change of the reference time.
+
 ## Published: `1.8.0`
 
 ### Added

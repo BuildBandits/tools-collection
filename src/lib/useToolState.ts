@@ -1,4 +1,4 @@
-import { onMount, onCleanup } from 'solid-js'
+import { onSettled } from 'solid-js'
 import { decodeState, readSharedParam, withoutLegacyParam, TOOL_STATE_REQUEST, TOOL_STATE_RESPONSE } from './share'
 
 interface UseToolStateOptions {
@@ -9,15 +9,9 @@ interface UseToolStateOptions {
 }
 
 export function useToolState(options: UseToolStateOptions): void {
-  onMount(async () => {
-    const shared = readSharedParam(location)
-    // A legacy ?s= link: take the state out of the query so it is not sent
-    // again on reload or kept in server-visible history entries.
-    if (shared?.legacy) history.replaceState(history.state, '', withoutLegacyParam(location.href))
-    const saved = await decodeState(shared?.value ?? null)
-    if (saved) {
-      options.onRestore(saved)
-    }
+  // onSettled cannot take an async callback: the restore runs as a detached
+  // task and the listener teardown is returned as the cleanup.
+  onSettled(() => {
     const handler = () => {
       window.dispatchEvent(
         new CustomEvent(TOOL_STATE_RESPONSE, {
@@ -25,7 +19,22 @@ export function useToolState(options: UseToolStateOptions): void {
         }),
       )
     }
-    window.addEventListener(TOOL_STATE_REQUEST, handler)
-    onCleanup(() => window.removeEventListener(TOOL_STATE_REQUEST, handler))
+
+    const shared = readSharedParam(location)
+    // A legacy ?s= link: take the state out of the query so it is not sent
+    // again on reload or kept in server-visible history entries.
+    if (shared?.legacy) history.replaceState(history.state, '', withoutLegacyParam(location.href))
+
+    let disposed = false
+    void decodeState(shared?.value ?? null).then((saved) => {
+      if (disposed) return
+      if (saved) options.onRestore(saved)
+      window.addEventListener(TOOL_STATE_REQUEST, handler)
+    })
+
+    return () => {
+      disposed = true
+      window.removeEventListener(TOOL_STATE_REQUEST, handler)
+    }
   })
 }

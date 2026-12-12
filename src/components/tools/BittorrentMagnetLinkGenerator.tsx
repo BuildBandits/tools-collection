@@ -1,4 +1,4 @@
-import { createSignal, Show, onMount } from 'solid-js'
+import { createSignal, Show, onSettled } from 'solid-js'
 import { useToolState } from '../../lib/useToolState'
 import { readSharedParam } from '../../lib/share'
 import { Input } from '../ui/Input'
@@ -35,29 +35,32 @@ export default function BittorrentMagnetLinkGenerator(props: Props) {
     getState: () => ({ hash: hash(), name: name(), trackers: trackers() }),
   })
 
-  onMount(() => {
+  onSettled(() => {
     const params = new URLSearchParams(location.search)
+    // Solid 2 reads lag writes until the microtask, so the query values are
+    // handed to handleGenerate directly instead of read back from the signals.
+    const fields = { hash: hash(), name: name(), trackers: trackers() }
     if (!readSharedParam(location)) {
       const sharedHash = params.get('hash')
       const sharedName = params.get('name')
       if (sharedHash) {
         setHash(sharedHash)
+        fields.hash = sharedHash
         shouldAutoGenerate = sharedHash.trim().length > 0
       }
-      if (sharedName) setName(sharedName)
+      if (sharedName) {
+        setName(sharedName)
+        fields.name = sharedName
+      }
     }
 
     if (shouldAutoGenerate) {
-      handleGenerate()
+      handleGenerate(fields)
     }
   })
 
-  const handleGenerate = () => {
-    const result = generateMagnetLink({
-      hash: hash(),
-      name: name(),
-      trackers: trackers(),
-    })
+  const handleGenerate = (fields = { hash: hash(), name: name(), trackers: trackers() }) => {
+    const result = generateMagnetLink(fields)
 
     if (result.ok) {
       setOutput(result.value.magnetLink)
@@ -92,7 +95,7 @@ export default function BittorrentMagnetLinkGenerator(props: Props) {
         onInput={(e) => setTrackers(e.currentTarget.value)}
       />
       <p class="text-sm text-text-muted">{t(props.lang, 'tools_bittorrentMagnetLinkGenerator_trackersHint')}</p>
-      <Button variant="primary" onClick={handleGenerate}>
+      <Button variant="primary" onClick={() => handleGenerate()}>
         {t(props.lang, 'tools_bittorrentMagnetLinkGenerator_generate')}
       </Button>
       <Show when={error()}>

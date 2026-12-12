@@ -1,4 +1,4 @@
-import { createSignal, createEffect, For, Show, onMount, onCleanup } from 'solid-js'
+import { createSignal, createEffect, createMemo, For, Show, onSettled } from 'solid-js'
 import Fuse from 'fuse.js'
 import { toolRegistry } from '../config/tools'
 import { t, getCategoryName, getToolNameKey, getToolDescKey } from '../i18n'
@@ -54,8 +54,10 @@ export default function CommandPalette(props: Props) {
   let inputRef: HTMLInputElement | undefined
   let listRef: HTMLDivElement | undefined
 
-  const toolItems = buildToolItems(props.lang)
-  const fuse = new Fuse(toolItems, {
+  // Derived from props in memos: Solid 2 warns on prop reads at the top of
+  // a component body (STRICT_READ_UNTRACKED).
+  const toolItems = createMemo(() => buildToolItems(props.lang))
+  const fuse = createMemo(() => new Fuse(toolItems(), {
     keys: [
       { name: 'name', weight: 3 },
       { name: 'keywords', weight: 2 },
@@ -63,9 +65,9 @@ export default function CommandPalette(props: Props) {
     ],
     threshold: 0.4,
     includeScore: true,
-  })
+  }))
 
-  const actions: ActionItem[] = [
+  const actions = createMemo((): ActionItem[] => [
     {
       kind: 'action',
       id: 'home',
@@ -96,21 +98,26 @@ export default function CommandPalette(props: Props) {
       icon: 'rotate',
       run: () => clearRecents(),
     },
-  ]
+  ])
 
   const actionResults = (): ActionItem[] => {
     const q = query().trim().toLowerCase()
-    if (!q) return actions
-    return actions.filter((a) => a.name.toLowerCase().includes(q))
+    if (!q) return actions()
+    return actions().filter((a) => a.name.toLowerCase().includes(q))
   }
 
   const allResults = (): Item[] => [...actionResults(), ...toolResults()]
 
-  createEffect(() => {
-    const q = query().trim()
-    setToolResults(q ? fuse.search(q).map((r) => r.item) : toolItems)
-    setSelectedIndex(0)
-  })
+  createEffect(
+    () => {
+      const q = query().trim()
+      return q ? fuse().search(q).map((r) => r.item) : toolItems()
+    },
+    (results) => {
+      setToolResults(results)
+      setSelectedIndex(0)
+    },
+  )
 
   function openPalette() {
     setOpen(true)
@@ -180,8 +187,10 @@ export default function CommandPalette(props: Props) {
     }
   }
 
-  onMount(() => document.addEventListener('keydown', handleKeyDown))
-  onCleanup(() => document.removeEventListener('keydown', handleKeyDown))
+  onSettled(() => {
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  })
 
   const resultLabel = () => {
     const n = allResults().length
@@ -231,8 +240,8 @@ export default function CommandPalette(props: Props) {
                     <div
                       id={`cp-item-${index()}`}
                       role="option"
-                      aria-selected={index() === selectedIndex()}
-                      data-selected={index() === selectedIndex()}
+                      aria-selected={index() === selectedIndex() ? 'true' : 'false'}
+                      data-selected={index() === selectedIndex() ? 'true' : 'false'}
                       class={`cmdk-item ${index() === selectedIndex() ? 'sel' : ''}`}
                       onClick={() => runItem(action)}
                       onMouseEnter={() => setSelectedIndex(index())}
@@ -258,8 +267,8 @@ export default function CommandPalette(props: Props) {
                       <div
                         id={`cp-item-${globalIndex()}`}
                         role="option"
-                        aria-selected={globalIndex() === selectedIndex()}
-                        data-selected={globalIndex() === selectedIndex()}
+                        aria-selected={globalIndex() === selectedIndex() ? 'true' : 'false'}
+                        data-selected={globalIndex() === selectedIndex() ? 'true' : 'false'}
                         class={`cmdk-item ${globalIndex() === selectedIndex() ? 'sel' : ''}`}
                         onClick={() => runItem(item)}
                         onMouseEnter={() => setSelectedIndex(globalIndex())}
