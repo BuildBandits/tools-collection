@@ -1,0 +1,272 @@
+## SBOM diff
+
+`compliance/sbom/v1.8.0.cdx.json` → `compliance/sbom/v1.9.0.cdx.json`
+
+### Added (58)
+
+- `@ampproject/remapping` 2.3.0
+- `@astrojs/runtime` 0.1.4
+- `@astrojs/solid-js-renderer` 0.2.1
+- `@astrojs/vite-plugin-astro` 0.1.6
+- `@bcoe/v8-coverage` 1.0.2
+- `@exodus/bytes` 1.16.0
+- `@solidjs/compiler` 2.0.4
+- `@solidjs/compiler-darwin-arm64` 2.0.4
+- `@solidjs/compiler-darwin-x64` 2.0.4
+- `@solidjs/compiler-linux-arm64-gnu` 2.0.4
+- `@solidjs/compiler-linux-x64-gnu` 2.0.4
+- `@solidjs/compiler-wasm32-wasi` 2.0.4
+- `@solidjs/compiler-win32-x64-msvc` 2.0.4
+- `@solidjs/signals` 2.0.5
+- `@solidjs/vite-plugin` 3.0.1
+- `@solidjs/web` 2.0.5
+- `@types/chai` 5.2.3
+- `@types/deep-eql` 4.0.2
+- `@vitest/coverage-v8` 5.1.2
+- `@vitest/istanbul-lib-coverage` 2.1.2
+- `@vitest/istanbul-lib-report` 2.1.2
+- `@vitest/mocker` 5.1.2
+- `@vitest/spy` 5.1.2
+- `assertion-error` 2.0.1
+- `ast-v8-to-istanbul` 1.1.1
+- `bcp-47` 3.0.1
+- `bcp-47-match` 3.0.0
+- `chai` 6.3.0
+- `data-urls` 8.0.0
+- `decimal.js` 10.6.0
+- `esrap` 2.4.2
+- `estree-walker` 3.0.3
+- `expect-type` 1.4.0
+- `html-encoding-sniffer` 7.0.0
+- `is-alphabetical` 2.0.1
+- `is-alphanumerical` 2.0.1
+- `is-decimal` 2.0.1
+- `is-potential-custom-element-name` 1.0.1
+- `jsdom` 31.2.0
+- `mri` 1.2.0
+- `napi-windows-process-start-time` 0.1.0
+- `parse5-parser-stream` 8.1.1
+- `punycode` 2.3.1
+- `saxes` 6.0.0
+- `tinybench` 6.2.5
+- `tinyrainbow` 3.2.1
+- `tldts` 7.6.7
+- `tldts-core` 7.6.7
+- `tough-cookie` 6.1.1
+- `tr46` 7.0.0
+- `vitest` 5.1.2
+- `w3c-xmlserializer` 6.0.0
+- `webidl-conversions` 8.0.1
+- `whatwg-mimetype` 5.0.0
+- `whatwg-url` 17.3.1
+- `why-is-node-running` 3.2.1
+- `xml-name-validator` 5.0.0
+- `xmlchars` 2.2.0
+
+### Removed (37)
+
+- `@babel/compat-data` 7.29.7
+- `@babel/core` 7.29.13
+- `@babel/generator` 7.29.13
+- `@babel/helper-compilation-targets` 7.29.13
+- `@babel/helper-globals` 7.29.7
+- `@babel/helper-module-imports` 7.18.6, 7.29.7
+- `@babel/helper-module-transforms` 7.29.13
+- `@babel/helper-plugin-utils` 7.29.7
+- `@babel/helper-validator-option` 7.29.7
+- `@babel/helpers` 7.29.13
+- `@babel/plugin-syntax-jsx` 7.29.7
+- `@babel/template` 7.29.7
+- `@babel/traverse` 7.29.13
+- `@types/babel__core` 7.20.5
+- `@types/babel__generator` 7.27.0
+- `@types/babel__template` 7.4.4
+- `@types/babel__traverse` 7.28.0
+- `babel-plugin-jsx-dom-expressions` 0.40.11
+- `babel-preset-solid` 1.9.16
+- `baseline-browser-mapping` 2.11.35
+- `browserslist` 4.29.5
+- `caniuse-lite` 1.0.30001823
+- `convert-source-map` 2.0.0
+- `debug` 4.4.3
+- `electron-to-chromium` 1.5.478
+- `escalade` 3.2.0
+- `gensync` 1.0.0-beta.2
+- `html-entities` 2.3.3
+- `jsesc` 3.1.0
+- `json5` 2.2.3
+- `ms` 2.1.3
+- `node-releases` 2.0.63
+- `solid-refresh` 0.6.3
+- `update-browserslist-db` 1.3.4
+- `vite-plugin-solid` 2.11.15
+- `yallist` 3.1.1
+- `yargs-parser` 22.0.0
+
+### Version changed (165)
+
+- `@adobe/css-tools` 4.4.4 → 4.5.0
+- `@astrojs/compiler-binding` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-android-arm64` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-darwin-arm64` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-darwin-x64` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-linux-arm64-gnu` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-linux-arm64-musl` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-linux-x64-gnu` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-linux-x64-musl` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-wasm32-wasi` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-win32-arm64-msvc` 0.5.2 → 0.6.0
+- `@astrojs/compiler-binding-win32-x64-msvc` 0.5.2 → 0.6.0
+- `@astrojs/compiler-rs` 0.5.2 → 0.6.0
+- `@astrojs/internal-helpers` 0.13.1 → 0.14.0
+- `@astrojs/markdown-satteri` 0.4.7 → 0.5.0
+- `@astrojs/solid-js` 7.0.2 → 8.0.1
+- `@babel/code-frame` 7.29.7 → 7.29.17
+- `@babel/helper-string-parser` 7.29.13 → 7.29.17
+- `@babel/helper-validator-identifier` 7.29.7 → 7.29.17
+- `@babel/parser` 7.29.13 → 7.29.19
+- `@babel/runtime` 7.28.6 → 7.29.19
+- `@babel/types` 7.29.11 → 7.29.18
+- `@bruits/satteri-android-arm64` 0.11.6 → 0.11.7
+- `@bruits/satteri-darwin-arm64` 0.11.6 → 0.11.7
+- `@bruits/satteri-darwin-x64` 0.11.6 → 0.11.7
+- `@bruits/satteri-freebsd-x64` 0.11.6 → 0.11.7
+- `@bruits/satteri-linux-arm64-gnu` 0.11.6 → 0.11.7
+- `@bruits/satteri-linux-arm64-musl` 0.11.6 → 0.11.7
+- `@bruits/satteri-linux-x64-gnu` 0.11.6 → 0.11.7
+- `@bruits/satteri-linux-x64-musl` 0.11.6 → 0.11.7
+- `@bruits/satteri-wasm32-wasi` 0.11.6 → 0.11.7
+- `@bruits/satteri-win32-arm64-msvc` 0.11.6 → 0.11.7
+- `@bruits/satteri-win32-x64-msvc` 0.11.6 → 0.11.7
+- `@clack/core` 1.5.1 → 1.6.0
+- `@clack/prompts` 1.8.1 → 1.9.0
+- `@emnapi/core` 1.11.1, 1.11.3, 2.0.0-beta.2 → 1.11.1, 1.11.3, 2.0.0-beta.3
+- `@emnapi/runtime` 1.11.1, 1.11.3, 2.0.0-beta.2 → 1.11.1, 1.11.3, 2.0.0-beta.3
+- `@img/sharp-darwin-arm64` 0.35.5 → 0.35.6
+- `@img/sharp-darwin-x64` 0.35.5 → 0.35.6
+- `@img/sharp-freebsd-wasm32` 0.35.5 → 0.35.6
+- `@img/sharp-libvips-darwin-arm64` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-darwin-x64` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linux-arm` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linux-arm64` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linux-ppc64` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linux-riscv64` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linux-s390x` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linux-x64` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linuxmusl-arm64` 1.3.4 → 1.3.5
+- `@img/sharp-libvips-linuxmusl-x64` 1.3.4 → 1.3.5
+- `@img/sharp-linux-arm` 0.35.5 → 0.35.6
+- `@img/sharp-linux-arm64` 0.35.5 → 0.35.6
+- `@img/sharp-linux-ppc64` 0.35.5 → 0.35.6
+- `@img/sharp-linux-riscv64` 0.35.5 → 0.35.6
+- `@img/sharp-linux-s390x` 0.35.5 → 0.35.6
+- `@img/sharp-linux-x64` 0.35.5 → 0.35.6
+- `@img/sharp-linuxmusl-arm64` 0.35.5 → 0.35.6
+- `@img/sharp-linuxmusl-x64` 0.35.5 → 0.35.6
+- `@img/sharp-wasm32` 0.35.5 → 0.35.6
+- `@img/sharp-webcontainers-wasm32` 0.35.5 → 0.35.6
+- `@img/sharp-win32-arm64` 0.35.5 → 0.35.6
+- `@img/sharp-win32-ia32` 0.35.5 → 0.35.6
+- `@img/sharp-win32-x64` 0.35.5 → 0.35.6
+- `@jridgewell/resolve-uri` 3.1.2 → 3.1.3
+- `@napi-rs/wasm-runtime` 1.1.4, 1.2.6, 1.2.7 → 1.2.2, 1.3.0
+- `@oxc-project/types` 0.156.0, 0.157.0 → 0.161.0
+- `@rolldown/binding-android-arm-eabi` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-android-arm64` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-darwin-arm64` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-darwin-x64` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-freebsd-x64` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-linux-arm-gnueabihf` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-linux-arm64-gnu` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-linux-arm64-musl` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-linux-ppc64-gnu` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-linux-s390x-gnu` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-linux-x64-gnu` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-linux-x64-musl` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-openharmony-arm64` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-wasm32-wasi` 1.3.0 → 1.4.0
+- `@rolldown/binding-win32-arm64-msvc` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/binding-win32-x64-msvc` 1.2.16, 1.3.0 → 1.4.0
+- `@rolldown/pluginutils` 1.0.1 → 1.1.2
+- `@shikijs/core` 4.6.0 → 4.6.1
+- `@shikijs/engine-javascript` 4.6.0 → 4.6.1
+- `@shikijs/engine-oniguruma` 4.6.0 → 4.6.1
+- `@shikijs/langs` 4.6.0 → 4.6.1
+- `@shikijs/primitive` 4.6.0 → 4.6.1
+- `@shikijs/themes` 4.6.0 → 4.6.1
+- `@shikijs/types` 4.6.0 → 4.6.1
+- `@tailwindcss/node` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-android-arm64` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-darwin-arm64` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-darwin-x64` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-freebsd-x64` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-linux-arm-gnueabihf` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-linux-arm64-gnu` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-linux-arm64-musl` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-linux-x64-gnu` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-linux-x64-musl` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-wasm32-wasi` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-win32-arm64-msvc` 4.3.3 → 4.3.5
+- `@tailwindcss/oxide-win32-x64-msvc` 4.3.3 → 4.3.5
+- `@tailwindcss/vite` 4.3.3 → 4.3.5
+- `@testing-library/dom` 10.4.1 → 10.4.2
+- `@tybys/wasm-util` 0.10.2, 0.10.4 → 0.10.3, 0.10.5
+- `@types/estree` 1.0.8 → 1.0.11
+- `@types/node` 26.2.0 → 26.6.12
+- `astro` 7.4.7 → 7.5.1
+- `ci-info` 4.4.0 → 4.5.0
+- `client-zip` 2.5.1 → 2.6.0
+- `css-what` 7.0.0 → 8.1.0
+- `csstype` 3.2.3 → 3.2.4
+- `devalue` 6.0.3 → 6.0.4
+- `docker/login-action` v4.7.0 → v4.8.0
+- `enhanced-resolve` 5.24.5 → 5.27.2
+- `entities` 4.5.0, 6.0.1 → 4.5.0, 9.0.0
+- `es-module-lexer` 3.0.4 → 2.3.2, 3.0.5
+- `fast-wrap-ansi` 0.2.2 → 0.2.4
+- `get-tsconfig` 5.0.0-beta.6 → 5.0.0-beta.7
+- `graceful-fs` 4.2.11 → 4.2.12
+- `hast-util-to-html` 9.0.6 → 9.0.7
+- `heic-to` 1.6.6 → 1.6.7
+- `js-tokens` 4.0.0 → 10.0.2, 4.0.0
+- `lightningcss` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-android-arm64` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-darwin-arm64` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-darwin-x64` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-freebsd-x64` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-linux-arm-gnueabihf` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-linux-arm64-gnu` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-linux-arm64-musl` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-linux-x64-gnu` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-linux-x64-musl` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-win32-arm64-msvc` 1.32.0, 1.33.0 → 1.33.0
+- `lightningcss-win32-x64-msvc` 1.32.0, 1.33.0 → 1.33.0
+- `lru-cache` 11.5.3, 5.1.1 → 11.6.0
+- `mdast-util-to-hast` 13.2.1 → 13.2.2
+- `neotraverse` 1.0.1 → 1.0.2
+- `package-manager-detector` 1.9.0 → 1.10.0
+- `parse5` 7.3.0 → 8.1.1
+- `postcss` 8.5.32 → 8.5.35
+- `rolldown` 1.2.16, 1.3.0 → 1.4.0
+- `satteri` 0.11.6 → 0.11.7
+- `semver` 6.3.2, 7.8.6 → 7.8.6
+- `seroval` 1.6.12 → 1.9.2
+- `seroval-plugins` 1.6.12 → 1.9.0
+- `sharp` 0.35.5 → 0.35.6
+- `shiki` 4.6.0 → 4.6.1
+- `sisteransi` 1.0.5 → 2.0.1
+- `solid-js` 1.9.18 → 2.0.5
+- `source-map-js` 1.2.2 → 1.3.0
+- `stringify-entities` 4.0.4 → 4.0.5
+- `tailwindcss` 4.3.3 → 4.3.5
+- `tapable` 2.3.3 → 2.3.6
+- `tinyexec` 1.3.1 → 1.5.1
+- `tinyps` 0.5.1 → 0.5.2
+- `tools-collection` 1.8.0 → 1.9.0
+- `undici` 8.12.4 → 8.14.1
+- `undici-types` 8.3.0 → 8.9.0
+- `unifont` 1.0.3 → 1.1.0
+- `vfile-message` 4.0.3 → 4.0.4
+- `vite` 8.3.6 → 8.4.2
+- `vitefu` 1.1.3 → 1.1.4
