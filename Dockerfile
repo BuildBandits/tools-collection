@@ -13,6 +13,11 @@ WORKDIR /usr/share/nginx/html
 RUN rm -rf ./* \
   && mkdir -p /usr/share/nginx/html/data
 
+# Take Alpine security fixes published after the nginx:alpine image was built
+# (at v1.9.0: busybox 1.37.0-r32, zlib 1.4-r0), instead of waiting for the
+# next upstream rebuild.
+RUN apk upgrade --no-cache
+
 # Hardening (CVE-2025-60876, busybox wget CRLF injection — no Alpine fix yet):
 # the image only serves static files and nothing in it uses wget, so drop the
 # wget applet and the ssl_client helper it uses for HTTPS. The build fails if

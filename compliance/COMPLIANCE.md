@@ -2,7 +2,7 @@
 
 **Repository:** BuildBandits/tools-collection (transferred from amargiovanni/tools-collection on 2026-11-06; GitHub redirects the old URLs. Container images up to v1.8.0 remain at ghcr.io/amargiovanni/tools-collection, later ones at ghcr.io/buildbandits/tools-collection)
 **Status:** Reviewed — approved by maintainer 2026-08-07 (scope, triage decisions, gap report, EAA module)
-**Last updated:** 2026-11-06 by Claude (drafter) / Andrea Margiovanni (reviewer)
+**Last updated:** 2026-12-12 by Claude (drafter) / Gioxx (reviewer)
 
 > This dossier is assembled by the `cra-evidence` skill. Claude drafts;
 > humans review and approve. Nothing in this file is a conformity claim
@@ -38,6 +38,8 @@ One row per tagged release. Artifacts live under `compliance/`.
 
 | Release | Date | SBOM | Supply-chain diff | Vulnerabilities (open / triaged) | Reviewer |
 |---------|------|------|-------------------|----------------------------------|----------|
+| v1.9.0 (container) | [after tag] | [to generate from the v1.9.0 image] | base nginx:alpine (Alpine 3.24.4) + `apk upgrade` (ADR 0009) | pre-release scan of `main` (2026-12-12): 7 matches / 3 CVEs — CVE-2026-4738 (zlib, Critical) and CVE-2026-140044 (busybox, High) fixed by `apk upgrade`, CVE-2025-60876 renewed (ADR 0009) | [pending — maintainer] |
+| v1.9.0 | 2026-12-12 | [sbom/v1.9.0.cdx.json](sbom/v1.9.0.cdx.json) (418 components) | [sbom/diff-v1.8.0-to-v1.9.0.md](sbom/diff-v1.8.0-to-v1.9.0.md) — 58 added, 37 removed, 165 version changes (headline: solid-js 1.9→2.0.5, @astrojs/solid-js 7→8, @solidjs/web and @solidjs/vite-plugin new, astro 7.5.1, vite 8.4.2, css-what 8.1.0) | 32 / 32 (2 Critical, 18 High, 7 Medium, 5 not yet rated — all Go stdlib/x/text inside TypeScript 7's native compiler, build-time only; 0 npm findings) | Gioxx, 2026-12-12 |
 | v1.8.0 (container) | 2026-11-06 | [sbom/v1.8.0-docker.cdx.json](sbom/v1.8.0-docker.cdx.json) (1285 components; provenance attestation verified, SLSA v1, refs/tags/v1.8.0) | base nginx:alpine refreshed | 3 matches / 1 CVE (CVE-2025-60876, busybox — accepted, ADR 0002 time box lapsed, renewal pending); tiff and nghttp2 CVEs gone with the newer base image | [pending — maintainer] |
 | v1.8.0 | 2026-11-06 | [sbom/v1.8.0.cdx.json](sbom/v1.8.0.cdx.json) (426 components) | [sbom/diff-v1.7.2-to-v1.8.0.md](sbom/diff-v1.7.2-to-v1.8.0.md) — 26 added, 34 removed, 157 version changes (headline: astro 7.0.7→7.4.7, vite 8.3.6, devalue 6, sharp 0.35, jsdom 30, heic-to 1.6.6 new) | 26 / 26 (2 Critical, 17 High, 7 Medium — all Go stdlib/x/text inside TypeScript 7's native compiler, build-time only; 27 npm findings fixed before release) | [pending — maintainer] |
 | v1.7.2 (container) | 2026-08-07 | [sbom/v1.7.2-docker.cdx.json](sbom/v1.7.2-docker.cdx.json) (1025 components; provenance attestation verified) | base nginx:alpine unchanged | 8 matches / 6 distinct CVEs — unchanged accepted set (ADR 0002) | Andrea Margiovanni, 2026-08-07 |
@@ -47,6 +49,16 @@ One row per tagged release. Artifacts live under `compliance/`.
 | v1.6.0 | 2026-06-08 (SBOM retroactive, 2026-08-07) | [sbom/v1.6.0.cdx.json](sbom/v1.6.0.cdx.json) (437 components) | baseline | 20 (1 Critical, 9 High, 7 Medium, 3 Low) — superseded by v1.7.0 | Andrea Margiovanni, 2026-08-07 |
 | v1.7.0 (container) | 2026-08-07 | [sbom/v1.7.0-docker.cdx.json](sbom/v1.7.0-docker.cdx.json) (1025 components, ghcr.io …:v1.7.0 linux/amd64 — first versioned image ever published) | base image nginx:alpine + static build | 8 matches / 6 distinct CVEs, all in the base image, all triaged, none reachable in shipped config | Andrea Margiovanni, 2026-08-07 |
 | v1.7.0 | 2026-08-07 | [sbom/v1.7.0.cdx.json](sbom/v1.7.0.cdx.json) (408 components) | [sbom/diff-v1.6.0-to-v1.7.0.md](sbom/diff-v1.6.0-to-v1.7.0.md) — 57 added, 104 removed, 126 version changes (headline: astro 6.3.6→7.0.7, vite 7→8, typescript 6→7 native, @astrojs/solid-js 6→7, tailwind 4.3.3) | 7 / 7 (0 Critical, 5 High, 2 Medium — all triaged, none reachable in shipped product) | Andrea Margiovanni, 2026-08-07 |
+
+**Plain-language summary (v1.9.0):** the website and its npm dependencies
+have no known vulnerability (npm audit and grype: 0). The 32 findings left are
+all in TypeScript 7's compiler binary, a developer tool that never ships: the
+26 known at v1.8.0 plus 6 newer Go advisories. No TypeScript release with a
+fixed Go exists yet. Their time box, and the one for the busybox finding in the
+container, ended on 2026-12-07 without a re-review; ADR 0009 renews
+both and makes an overdue re-review block the next release. The pre-release
+container scan found two new base-image findings that Alpine already fixed
+(zlib, busybox): the image now upgrades its Alpine packages at build time.
 
 **Plain-language summary (v1.8.0):** the pre-release scan found 53 known
 vulnerabilities, most published after August. All 27 in website or build
@@ -69,32 +81,38 @@ Detailed records: one file per finding under `compliance/vulns/`.
 
 | ID | Component | Severity | Draft decision | Status | ADR |
 |----|-----------|----------|----------------|--------|-----|
-| GO-2026-4970 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-09-07 — **lapsed**, renewal to 2026-12-07 proposed | Accepted (re-review overdue) | [0002](../docs/adr/0002-accept-unfixable-buildtime-and-base-image-cves-timeboxed.md) |
-| GO-2026-5856 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept, time-boxed to 2026-09-07 — **lapsed**, renewal to 2026-12-07 proposed | Accepted (re-review overdue) | [0002](../docs/adr/0002-accept-unfixable-buildtime-and-base-image-cves-timeboxed.md) |
-| GO-2026-5970 | golang.org/x/text (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-09-07 — **lapsed**, renewal to 2026-12-07 proposed | Accepted (re-review overdue) | [0002](../docs/adr/0002-accept-unfixable-buildtime-and-base-image-cves-timeboxed.md) |
-| GO-2026-6604 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Critical | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6612 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Critical | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-5026 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-5942 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-5972 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6088 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6089 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6090 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6603 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6605 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6607 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6608 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6609 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6610 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6611 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6613 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6617 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6629 | golang.org/x/text (tsgo, via typescript@7.0.2, dev) | High | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6091 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6218 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6599 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6600 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
-| GO-2026-6809 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept, time-boxed to 2026-12-07 | Proposed | [0006](../docs/adr/0006-accept-go-findings-in-typescript-native-compiler-timeboxed.md) |
+| GO-2026-4970 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — ADR 0002 box lapsed 2026-09-07, ADR 0006 box lapsed 2026-12-07; renewed to 2027-03-12 | Accepted (renewed 2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-5856 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept — ADR 0002 box lapsed 2026-09-07, ADR 0006 box lapsed 2026-12-07; renewed to 2027-03-12 | Accepted (renewed 2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-5970 | golang.org/x/text (tsgo, via typescript@7.0.2, dev) | High | accept — ADR 0002 box lapsed 2026-09-07, ADR 0006 box lapsed 2026-12-07; renewed to 2027-03-12 | Accepted (renewed 2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6604 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Critical | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6612 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Critical | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-5026 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-5942 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-5972 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6088 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6089 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6090 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6603 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6605 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6607 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6608 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6609 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6610 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6611 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6613 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6617 | Go stdlib (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6629 | golang.org/x/text (tsgo, via typescript@7.0.2, dev) | High | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6091 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6218 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6599 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6600 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6809 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept — box to 2026-12-07 lapsed; renewed to 2027-03-12 | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-6859 | Go stdlib (tsgo, via typescript@7.0.2, dev) | Medium | accept, time-boxed to 2027-03-12 (new at v1.9.0) | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-7037 | Go stdlib (tsgo, via typescript@7.0.2, dev) | not rated | accept, time-boxed to 2027-03-12 (new at v1.9.0) | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-7039 | Go stdlib (tsgo, via typescript@7.0.2, dev) | not rated | accept, time-boxed to 2027-03-12 (new at v1.9.0) | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-7049 | Go stdlib (tsgo, via typescript@7.0.2, dev) | not rated | accept, time-boxed to 2027-03-12 (new at v1.9.0) | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-7051 | Go stdlib (tsgo, via typescript@7.0.2, dev) | not rated | accept, time-boxed to 2027-03-12 (new at v1.9.0) | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| GO-2026-7052 | Go stdlib (tsgo, via typescript@7.0.2, dev) | not rated | accept, time-boxed to 2027-03-12 (new at v1.9.0) | Accepted (2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
 | GHSA-5p4m-2wfm-xmqj | js-yaml@4.3.0 (build) | High | fix — updated to 4.3.1, 2026-08-07 | Resolved | — |
 | GHSA-f88m-g3jw-g9cj | sharp@0.34.5 (build) | High | fix — sharp 0.35.5, 2026-11-06 (#162) | Resolved | — |
 | GHSA-2p49-hgcm-8545 | svgo@4.0.1 (build) | High | fix — updated to 4.0.2, 2026-08-07 | Resolved | — |
@@ -103,7 +121,9 @@ Detailed records: one file per finding under `compliance/vulns/`.
 | CVE-2026-4775 | tiff@4.7.1-r0 (nginx:alpine base) | High | resolved — not present in the v1.8.0 image (base image rebuilt) | Resolved | [0002](../docs/adr/0002-accept-unfixable-buildtime-and-base-image-cves-timeboxed.md) |
 | CVE-2023-6277 | tiff@4.7.1-r0 (nginx:alpine base) | Medium | resolved — not present in the v1.8.0 image (base image rebuilt) | Resolved | [0002](../docs/adr/0002-accept-unfixable-buildtime-and-base-image-cves-timeboxed.md) |
 | CVE-2023-6228 | tiff@4.7.1-r0 (nginx:alpine base) | Medium | resolved — not present in the v1.8.0 image (base image rebuilt) | Resolved | [0002](../docs/adr/0002-accept-unfixable-buildtime-and-base-image-cves-timeboxed.md) |
-| CVE-2025-60876 | busybox 1.37.0-r31 (nginx:alpine base) | Medium | accept, time-boxed to 2026-12-07 + mitigated: wget and ssl_client removed from the image | Accepted (renewed 2026-11-06) | [0007](../docs/adr/0007-renew-busybox-accept-and-drop-wget-from-image.md) |
+| CVE-2025-60876 | busybox 1.37.0-r31 (nginx:alpine base) | Medium | accept + mitigated (wget and ssl_client removed); box to 2026-12-07 lapsed, renewed to 2027-03-12 | Accepted (renewed 2026-12-12) | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| CVE-2026-140044 | busybox 1.37.0-r31 (nginx:alpine base) | High | fix — `apk upgrade` installs 1.37.0-r32 (not reachable: no busybox-extras httpd in the image) | Resolved in source, confirm on v1.9.0 image | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
+| CVE-2026-4738 | zlib 1.3.2-r1 (nginx:alpine base) | Critical | fix — `apk upgrade` installs 1.4-r0 (not reachable: infback9 contrib code not built) | Resolved in source, confirm on v1.9.0 image | [0009](../docs/adr/0009-renew-timeboxed-accepts-at-v1-9-0.md) |
 | CVE-2026-58055 | nghttp2-libs 1.69.0-r0 (nginx:alpine base) | Medium | resolved — not present in the v1.8.0 image (base image rebuilt) | Resolved | [0002](../docs/adr/0002-accept-unfixable-buildtime-and-base-image-cves-timeboxed.md) |
 
 ## 4. CRA Annex I gap report
@@ -116,7 +136,7 @@ a DRAFT pending review by counsel.
 | Item | State | Evidence / remediation |
 |------|-------|------------------------|
 | I.1 risk assessment `[org]` | **gap** | Requires organizational evidence: no documented risk assessment. Remediation: one-page threat model of the client-side-only architecture. |
-| I.2a no known exploitable vulns | **conformant** (re-assessed 2026-11-06, v1.8.0) | v1.8.0 scan: 0 findings in shipped or npm build dependencies (27 fixed before release, incl. 1 Critical in astro); 26 Go findings in TypeScript 7's native compiler — build-time only, not reachable in the shipped static site, proposed for time-boxed acceptance (ADR 0006; sbom/v1.8.0.vulns.json, compliance/vulns/GO-*). |
+| I.2a no known exploitable vulns | **conformant** (re-assessed 2026-12-12, v1.9.0: 0 npm findings; 32 Go findings in TypeScript 7's compiler, build-time only, renewed in ADR 0009; two new base-image findings fixed by `apk upgrade`) — previously (2026-11-06, v1.8.0) | v1.8.0 scan: 0 findings in shipped or npm build dependencies (27 fixed before release, incl. 1 Critical in astro); 26 Go findings in TypeScript 7's native compiler — build-time only, not reachable in the shipped static site, proposed for time-boxed acceptance (ADR 0006; sbom/v1.8.0.vulns.json, compliance/vulns/GO-*). |
 | I.2b secure-by-default | **conformant** | Shipped artifact is static files; no credentials, no debug surface; Docker image is stock nginx serving the build (Dockerfile). |
 | I.2c security updates | **conformant** | Continuous deploy from main (Cloudflare Pages); Docker `latest`/`main` + versioned tags from v1.7.0 (dockerbuild.yml, fixed this release); dependabot enabled (.github/dependabot.yml). |
 | I.2d unauthorized-access protection | **not applicable** | No accounts, no server-side data, no non-public functionality — all processing is in-browser. |
@@ -144,7 +164,14 @@ Automated axe-core results per route, plus the manual-check list. Automated
 scanning covers only part of WCAG 2.2 AA; items listed under "manual
 verification required" are NOT covered until a human completes them.
 
-**Latest automated run:** 2026-11-06, axe-core 4.14.0 (Playwright Chromium,
+**Latest automated run:** 2026-12-12, axe-core 4.14.1 (Playwright Chromium,
+CSP bypassed for the scanner only) against the v1.9.0 build (Solid 2) served
+locally — all **55** English routes. Result: **0 violations**; 55
+"incomplete" results, one `color-contrast` per route that axe cannot decide
+(background partly covered), as at v1.8.0. They stay in the manual
+verification below.
+
+**Previous automated run:** 2026-11-06, axe-core 4.14.0 (Playwright Chromium,
 CSP bypassed for the scanner only) against the v1.8.0 build served locally —
 all **55** English routes (home + 54 tools, HEIC to JPG added). Result: **0
 violations**. The first pass found one new-rule violation on the home page
@@ -153,7 +180,7 @@ trigger), fixed in #164 before tagging. axe left 55 "incomplete" results (one
 per route, items it cannot decide automatically): they are part of the manual
 verification below, not passes.
 
-**Previous automated run:** 2026-08-07, axe-core 4.12.1 (chrome-headless) against
+**Earlier automated run:** 2026-08-07, axe-core 4.12.1 (chrome-headless) against
 the v1.7.0 build served locally — all 54 English routes (home + 53 tools).
 Raw results: one JSON per route under `compliance/a11y/`. EAA posture is
 **voluntary** (see section 1); target is WCAG 2.2 AA.
@@ -212,3 +239,4 @@ a named human completes them:
 | 2026-08-07 | EAA module: statement (partially compliant), SECURITY.md/CVD policy | Andrea Margiovanni | approved — manual a11y checks remain open |
 | 2026-11-06 | v1.8.0 release evidence (SBOM, diff, scan, 23 new + 3 updated triage records), ADR 0004/0005/0006, I.2a/I.2g updates, a11y re-scan (55 routes, 0 violations) | [pending — maintainer] | drafted by Claude; **ADR 0002 time box lapsed 2026-09-07** — renewal proposed in ADR 0006 |
 | 2026-11-06 | CVE-2025-60876 (busybox): renewal of the lapsed ADR 0002 time box to 2026-12-07, wget/ssl_client removed from the image (ADR 0007) | Andrea Margiovanni | approved |
+| 2026-12-12 | v1.9.0 release evidence (SBOM, diff, scan, 6 new Go records, 2 new container records, 27 re-reviews), ADR 0009, a11y re-scan (55 routes, 0 violations) | Gioxx | approved — ADR 0006/0007 time boxes (lapsed 2026-12-07) renewed to 2027-03-12 by ADR 0009; ledger line for 0009 still to be written with the adr-management script |
