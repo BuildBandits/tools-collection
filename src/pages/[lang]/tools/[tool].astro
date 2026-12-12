@@ -1,11 +1,64 @@
 ---
 import type { GetStaticPaths } from 'astro'
 import ToolLayout from '../../../layouts/ToolLayout.astro'
-import ToolRenderer from '../../../islands/ToolRenderer'
 import { toolRegistry } from '../../../config/tools'
 import type { ToolMeta } from '../../../config/tools'
 import { languages } from '../../../i18n'
 import type { Language } from '../../../i18n'
+import ListGenerator from '../../../components/tools/ListGenerator'
+import AddTextToLines from '../../../components/tools/AddTextToLines'
+import ConvertCase from '../../../components/tools/ConvertCase'
+import RemoveDuplicateLines from '../../../components/tools/RemoveDuplicateLines'
+import RemoveLineBreaks from '../../../components/tools/RemoveLineBreaks'
+import RemoveLinesContaining from '../../../components/tools/RemoveLinesContaining'
+import PasswordGenerator from '../../../components/tools/PasswordGenerator'
+import PassphraseGenerator from '../../../components/tools/PassphraseGenerator'
+import RandomStringGenerator from '../../../components/tools/RandomStringGenerator'
+import ApiKeyGenerator from '../../../components/tools/ApiKeyGenerator'
+import JwtSecretGenerator from '../../../components/tools/JwtSecretGenerator'
+import UsernameGenerator from '../../../components/tools/UsernameGenerator'
+import PinGenerator from '../../../components/tools/PinGenerator'
+import BittorrentMagnetLinkGenerator from '../../../components/tools/BittorrentMagnetLinkGenerator'
+import DomainExtractor from '../../../components/tools/DomainExtractor'
+import EmailExtractor from '../../../components/tools/EmailExtractor'
+import CountDuplicates from '../../../components/tools/CountDuplicates'
+import TextCounter from '../../../components/tools/TextCounter'
+import PemInspector from '../../../components/tools/PemInspector'
+import RclonePassword from '../../../components/tools/RclonePassword'
+import PasswordStrength from '../../../components/tools/PasswordStrength'
+import QrCode from '../../../components/tools/QrCode'
+import AesKeyGenerator from '../../../components/tools/AesKeyGenerator'
+import HmacKeyGenerator from '../../../components/tools/HmacKeyGenerator'
+import SaltGenerator from '../../../components/tools/SaltGenerator'
+import RecoveryCodeGenerator from '../../../components/tools/RecoveryCodeGenerator'
+import EmojiShortcode from '../../../components/tools/EmojiShortcode'
+import Base64 from '../../../components/tools/Base64'
+import UrlEncoder from '../../../components/tools/UrlEncoder'
+import DataSizeConverter from '../../../components/tools/DataSizeConverter'
+import JsonFormatter from '../../../components/tools/JsonFormatter'
+import DiffChecker from '../../../components/tools/DiffChecker'
+import RegexTester from '../../../components/tools/RegexTester'
+import XmlBeautifier from '../../../components/tools/XmlBeautifier'
+import CronExpression from '../../../components/tools/CronExpression'
+import ColorPicker from '../../../components/tools/ColorPicker'
+import TimestampConverter from '../../../components/tools/TimestampConverter'
+import TimeConvert from '../../../components/tools/TimeConvert'
+import Reg2Gpo from '../../../components/tools/Reg2Gpo'
+import HashGenerator from '../../../components/tools/HashGenerator'
+import JwtDecoder from '../../../components/tools/JwtDecoder'
+import UuidGenerator from '../../../components/tools/UuidGenerator'
+import HtmlEntity from '../../../components/tools/HtmlEntity'
+import MarkdownToHtml from '../../../components/tools/MarkdownToHtml'
+import SortText from '../../../components/tools/SortText'
+import DockerRunToCompose from '../../../components/tools/DockerRunToCompose'
+import DateInterval from '../../../components/tools/DateInterval'
+import NumberBaseConverter from '../../../components/tools/NumberBaseConverter'
+import HeicToJpg from '../../../components/tools/HeicToJpg'
+import CsvViewer from '../../../components/tools/CsvViewer'
+import TomlFormatter from '../../../components/tools/TomlFormatter'
+import YamlFormatter from '../../../components/tools/YamlFormatter'
+import LoremIpsumGenerator from '../../../components/tools/LoremIpsumGenerator'
+import SlugGenerator from '../../../components/tools/SlugGenerator'
 
 export const getStaticPaths: GetStaticPaths = () => {
   return languages.flatMap((lang) =>
@@ -17,8 +70,127 @@ export const getStaticPaths: GetStaticPaths = () => {
 }
 
 const { tool, lang } = Astro.props as { tool: ToolMeta; lang: Language }
+
+// One island per tool, imported statically. A single dispatcher island with
+// lazy() broke under Solid 2 + ClientRouter: lazy() needs its module preloaded
+// from the page's hydration data, and on a client-side navigation that data
+// arrived after the island had started. Astro does not allow client
+// directives on dynamic tags, so each tool gets its own line below.
+// When adding a tool: import it above, add its id here and its line below.
+const renderedTools = [
+  'list-generator',
+  'add-text-to-lines',
+  'convert-case',
+  'remove-duplicate-lines',
+  'remove-line-breaks',
+  'remove-lines-containing',
+  'password-generator',
+  'passphrase-generator',
+  'random-string-generator',
+  'api-key-generator',
+  'jwt-secret-generator',
+  'username-generator',
+  'pin-generator',
+  'bittorrent-magnet-link-generator',
+  'domain-extractor',
+  'email-extractor',
+  'count-duplicates',
+  'text-counter',
+  'pem-inspector',
+  'rclone-password',
+  'password-strength',
+  'qr-code',
+  'aes-key-generator',
+  'hmac-key-generator',
+  'salt-generator',
+  'recovery-code-generator',
+  'emoji-shortcode',
+  'base64',
+  'url-encoder',
+  'data-size-converter',
+  'json-formatter',
+  'diff-checker',
+  'regex-tester',
+  'xml-beautifier',
+  'cron-expression',
+  'color-picker',
+  'timestamp-converter',
+  'time-convert',
+  'reg2gpo',
+  'hash-generator',
+  'jwt-decoder',
+  'uuid-generator',
+  'html-entity',
+  'markdown-to-html',
+  'sort-text',
+  'docker-run-to-compose',
+  'date-interval',
+  'number-base-converter',
+  'heic-to-jpg',
+  'csv-viewer',
+  'toml-formatter',
+  'yaml-formatter',
+  'lorem-ipsum-generator',
+  'slug-generator',
+]
+if (!renderedTools.includes(tool.id)) {
+  throw new Error(`Tool "${tool.id}" has no island in src/pages/[lang]/tools/[tool].astro`)
+}
 ---
 
 <ToolLayout tool={tool} lang={lang}>
-  <ToolRenderer client:load toolId={tool.id} lang={lang} />
+  {tool.id === 'list-generator' && <ListGenerator client:load lang={lang} />}
+  {tool.id === 'add-text-to-lines' && <AddTextToLines client:load lang={lang} />}
+  {tool.id === 'convert-case' && <ConvertCase client:load lang={lang} />}
+  {tool.id === 'remove-duplicate-lines' && <RemoveDuplicateLines client:load lang={lang} />}
+  {tool.id === 'remove-line-breaks' && <RemoveLineBreaks client:load lang={lang} />}
+  {tool.id === 'remove-lines-containing' && <RemoveLinesContaining client:load lang={lang} />}
+  {tool.id === 'password-generator' && <PasswordGenerator client:load lang={lang} />}
+  {tool.id === 'passphrase-generator' && <PassphraseGenerator client:load lang={lang} />}
+  {tool.id === 'random-string-generator' && <RandomStringGenerator client:load lang={lang} />}
+  {tool.id === 'api-key-generator' && <ApiKeyGenerator client:load lang={lang} />}
+  {tool.id === 'jwt-secret-generator' && <JwtSecretGenerator client:load lang={lang} />}
+  {tool.id === 'username-generator' && <UsernameGenerator client:load lang={lang} />}
+  {tool.id === 'pin-generator' && <PinGenerator client:load lang={lang} />}
+  {tool.id === 'bittorrent-magnet-link-generator' && <BittorrentMagnetLinkGenerator client:load lang={lang} />}
+  {tool.id === 'domain-extractor' && <DomainExtractor client:load lang={lang} />}
+  {tool.id === 'email-extractor' && <EmailExtractor client:load lang={lang} />}
+  {tool.id === 'count-duplicates' && <CountDuplicates client:load lang={lang} />}
+  {tool.id === 'text-counter' && <TextCounter client:load lang={lang} />}
+  {tool.id === 'pem-inspector' && <PemInspector client:load lang={lang} />}
+  {tool.id === 'rclone-password' && <RclonePassword client:load lang={lang} />}
+  {tool.id === 'password-strength' && <PasswordStrength client:load lang={lang} />}
+  {tool.id === 'qr-code' && <QrCode client:load lang={lang} />}
+  {tool.id === 'aes-key-generator' && <AesKeyGenerator client:load lang={lang} />}
+  {tool.id === 'hmac-key-generator' && <HmacKeyGenerator client:load lang={lang} />}
+  {tool.id === 'salt-generator' && <SaltGenerator client:load lang={lang} />}
+  {tool.id === 'recovery-code-generator' && <RecoveryCodeGenerator client:load lang={lang} />}
+  {tool.id === 'emoji-shortcode' && <EmojiShortcode client:load lang={lang} />}
+  {tool.id === 'base64' && <Base64 client:load lang={lang} />}
+  {tool.id === 'url-encoder' && <UrlEncoder client:load lang={lang} />}
+  {tool.id === 'data-size-converter' && <DataSizeConverter client:load lang={lang} />}
+  {tool.id === 'json-formatter' && <JsonFormatter client:load lang={lang} />}
+  {tool.id === 'diff-checker' && <DiffChecker client:load lang={lang} />}
+  {tool.id === 'regex-tester' && <RegexTester client:load lang={lang} />}
+  {tool.id === 'xml-beautifier' && <XmlBeautifier client:load lang={lang} />}
+  {tool.id === 'cron-expression' && <CronExpression client:load lang={lang} />}
+  {tool.id === 'color-picker' && <ColorPicker client:load lang={lang} />}
+  {tool.id === 'timestamp-converter' && <TimestampConverter client:load lang={lang} />}
+  {tool.id === 'time-convert' && <TimeConvert client:load lang={lang} />}
+  {tool.id === 'reg2gpo' && <Reg2Gpo client:load lang={lang} />}
+  {tool.id === 'hash-generator' && <HashGenerator client:load lang={lang} />}
+  {tool.id === 'jwt-decoder' && <JwtDecoder client:load lang={lang} />}
+  {tool.id === 'uuid-generator' && <UuidGenerator client:load lang={lang} />}
+  {tool.id === 'html-entity' && <HtmlEntity client:load lang={lang} />}
+  {tool.id === 'markdown-to-html' && <MarkdownToHtml client:load lang={lang} />}
+  {tool.id === 'sort-text' && <SortText client:load lang={lang} />}
+  {tool.id === 'docker-run-to-compose' && <DockerRunToCompose client:load lang={lang} />}
+  {tool.id === 'date-interval' && <DateInterval client:load lang={lang} />}
+  {tool.id === 'number-base-converter' && <NumberBaseConverter client:load lang={lang} />}
+  {tool.id === 'heic-to-jpg' && <HeicToJpg client:load lang={lang} />}
+  {tool.id === 'csv-viewer' && <CsvViewer client:load lang={lang} />}
+  {tool.id === 'toml-formatter' && <TomlFormatter client:load lang={lang} />}
+  {tool.id === 'yaml-formatter' && <YamlFormatter client:load lang={lang} />}
+  {tool.id === 'lorem-ipsum-generator' && <LoremIpsumGenerator client:load lang={lang} />}
+  {tool.id === 'slug-generator' && <SlugGenerator client:load lang={lang} />}
 </ToolLayout>

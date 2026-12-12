@@ -101,7 +101,7 @@ The UI runs on **Solid 2** (`solid-js` 2.x, `@solidjs/web`). If you know Solid 1
 ### 4. Wire it up
 
 - **Registry** — add entry to `src/config/tools.ts` (id, category, icon, keywords, path)
-- **Component map** — add import to `src/config/tool-components.ts`
+- **Tool page** — in `src/pages/[lang]/tools/[tool].astro`, import the component, add its id to `renderedTools` and add its `client:load` line. Each tool is its own island, so Astro splits the code per tool. The build fails if a registry tool has no island.
 - **i18n** — add `tools_myTool_name` and `tools_myTool_description` keys to both `src/i18n/messages/en.json` and `src/i18n/messages/it.json`
 - **Error keys** — add `errors_MY_ERROR_CODE` to both locale files if your tool has custom error codes
 

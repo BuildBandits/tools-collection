@@ -57,14 +57,12 @@ src/
 │   ├── Sidebar.astro    # Category navigation
 │   └── HomeCatalog.astro
 ├── config/
-│   ├── tools.ts         # Tool registry with metadata
-│   └── tool-components.ts # Lazy component mapping (code splitting via SolidJS lazy())
+│   └── tools.ts         # Tool registry with metadata
 ├── i18n/
 │   ├── index.ts         # Type-safe t(lang, key) helper
 │   └── messages/        # en/it/es/fr/de.json
 ├── islands/
-│   ├── CommandPalette.tsx # Ctrl/Cmd+K fuzzy search
-│   └── ToolRenderer.tsx   # Dynamic tool component dispatcher
+│   └── CommandPalette.tsx # Ctrl/Cmd+K fuzzy search
 ├── layouts/
 │   ├── BaseLayout.astro   # HTML head, SEO, legacy redirects
 │   └── ToolLayout.astro   # Sidebar + header + tool slot
@@ -189,7 +187,7 @@ Use `npm run test:e2e:ui` for an interactive UI where you can run tests one at a
 2. **Tests** — Create `tests/tools/my-tool.test.ts`
 3. **UI component** — Create `src/components/tools/MyTool.tsx` composing `src/components/ui/*`
 4. **Registry** — Add entry to `src/config/tools.ts`
-5. **Component map** — Add import to `src/config/tool-components.ts`
+5. **Tool page** — In `src/pages/[lang]/tools/[tool].astro`, import the component, add its id to `renderedTools` and add its `client:load` line (the build fails if a registry tool has no island)
 6. **i18n** — Add keys to all 5 locale files (`en.json`, `it.json`, `es.json`, `fr.json`, `de.json`)
 7. **e2e test** — Create `e2e/tools/my-tool.spec.ts` using the `toolTest` helper
 8. **Manual** — Add the tool's "How to use" sentence and screenshot recipe to `docs/manual/content.json`, then rebuild the PDF ([steps](docs/manual/README.md)); `tests/config/manual-pages.test.ts` fails until you do
