@@ -102,6 +102,63 @@ function stripComment(line: string): string {
   return line
 }
 
+/**
+ * Index just past the closing quote of the quoted scalar that opens `text`,
+ * or -1 if `text` does not open with a quote or the quote is never closed.
+ * Honours `\"` (and any `\x`) inside double quotes and `''` inside single quotes.
+ */
+function quotedScalarEnd(text: string): number {
+  const quote = text.charAt(0)
+  if (quote !== '"' && quote !== "'") return -1
+  for (let i = 1; i < text.length; i++) {
+    const ch = text.charAt(i)
+    if (quote === '"' && ch === '\\') {
+      i++
+      continue
+    }
+    if (ch !== quote) continue
+    if (quote === "'" && text.charAt(i + 1) === "'") {
+      i++
+      continue
+    }
+    return i + 1
+  }
+  return -1
+}
+
+function unquoteKey(key: string): string {
+  if (key.startsWith("'") && key.endsWith("'") && key.length >= 2) {
+    return key.slice(1, -1).replace(/''/g, "'")
+  }
+  if (key.startsWith('"') && key.endsWith('"') && key.length >= 2) {
+    return parseScalar(key) as string
+  }
+  return key
+}
+
+/**
+ * Splits a mapping entry into key and value text. A quoted key is skipped as
+ * a whole, so a `:` inside it is not taken as the separator (issue #180).
+ * Block style needs `: ` or a trailing `:`; flow style takes the first `:`.
+ * Returns null when `text` is not a mapping entry.
+ */
+function splitMappingEntry(text: string, style: 'block' | 'flow'): { key: string; value: string } | null {
+  const quotedEnd = quotedScalarEnd(text)
+  let sepIdx: number
+  if (quotedEnd !== -1) {
+    const afterKey = text.slice(quotedEnd)
+    const offset = afterKey.length - afterKey.trimStart().length
+    sepIdx = afterKey.trimStart().startsWith(':') ? quotedEnd + offset : -1
+  } else {
+    sepIdx = style === 'flow' ? text.indexOf(':') : text.indexOf(': ')
+    if (sepIdx === -1 && style === 'block' && text.endsWith(':')) sepIdx = text.length - 1
+  }
+  if (sepIdx === -1) return null
+  const rest = text.slice(sepIdx + 1)
+  if (style === 'block' && rest !== '' && !rest.startsWith(' ')) return null
+  return { key: unquoteKey(text.slice(0, sepIdx).trim()), value: rest.trim() }
+}
+
 function parseFlowSequence(raw: string): YamlValue[] {
   const inner = raw.slice(1, -1).trim()
   if (inner === '') return []
@@ -181,11 +238,9 @@ function parseFlowMapping(raw: string): YamlMap {
     pairs.push(current.trim())
   }
   for (const pair of pairs) {
-    const colonIdx = pair.indexOf(':')
-    if (colonIdx === -1) continue
-    const key = pair.slice(0, colonIdx).trim()
-    const val = pair.slice(colonIdx + 1).trim()
-    result[key] = parseInlineValue(val)
+    const entry = splitMappingEntry(pair, 'flow')
+    if (!entry) continue
+    result[entry.key] = parseInlineValue(entry.value)
   }
   return result
 }
@@ -290,7 +345,7 @@ function parseSequence(ctx: ParseContext, seqIndent: number): YamlValue[] {
           items.push(null)
         }
       }
-    } else if (afterDash.includes(': ') || afterDash.endsWith(':')) {
+    } else if (splitMappingEntry(afterDash, 'block')) {
       const mappingIndent = indent + 2
       const tempLines: string[] = [' '.repeat(mappingIndent) + afterDash]
       while (ctx.index < ctx.lines.length) {
@@ -339,27 +394,9 @@ function parseMapping(ctx: ParseContext, expectedIndent: number): YamlMap {
 
     const stripped = stripComment(line).trimStart()
 
-    const colonIdx = stripped.indexOf(': ')
-    const isKeyOnly = stripped.endsWith(':') && !stripped.includes(': ')
-
-    if (colonIdx === -1 && !isKeyOnly) {
-      break
-    }
-
-    let key: string
-    let valueStr: string
-
-    if (isKeyOnly) {
-      key = stripped.slice(0, -1).trim()
-      valueStr = ''
-    } else {
-      key = stripped.slice(0, colonIdx).trim()
-      valueStr = stripped.slice(colonIdx + 2).trim()
-    }
-
-    if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
-      key = key.slice(1, -1)
-    }
+    const entry = splitMappingEntry(stripped, 'block')
+    if (!entry) break
+    const { key, value: valueStr } = entry
 
     ctx.index++
 
@@ -420,7 +457,7 @@ function parseYamlDocument(input: string): YamlValue {
     return parseFlowMapping(firstTrimmed)
   }
 
-  if (!firstTrimmed.includes(': ') && !firstTrimmed.endsWith(':')) {
+  if (!splitMappingEntry(firstTrimmed, 'block')) {
     ctx.index++
     return parseScalar(firstTrimmed)
   }
@@ -464,18 +501,21 @@ function needsQuoting(s: string): boolean {
   return false
 }
 
+function doubleQuote(s: string): string {
+  const escaped = s
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\t/g, '\\t')
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n')
+  return `"${escaped}"`
+}
+
 function serializeString(s: string): string {
   if (s.includes('\n')) {
     return '|\n' + s.split('\n').map((line) => '  ' + line).join('\n')
   }
-  if (needsQuoting(s)) {
-    const escaped = s
-      .replace(/\\/g, '\\\\')
-      .replace(/"/g, '\\"')
-      .replace(/\t/g, '\\t')
-      .replace(/\r/g, '\\r')
-    return `"${escaped}"`
-  }
+  if (needsQuoting(s)) return doubleQuote(s)
   return s
 }
 
@@ -514,11 +554,13 @@ function serializeObject(obj: YamlMap, indent: number, currentIndent: number): s
   const lines: string[] = []
   for (const key of keys) {
     const value: YamlValue = obj[key] ?? null
-    const keyStr = needsQuoting(key) && typeof parseScalar(key) !== 'string'
-      ? `"${key}"`
-      : key.includes(': ') || key.includes('#') || key === ''
-        ? `"${key}"`
-        : key
+    // A key that would not read back as the same plain string is written in
+    // double quotes, escaped (issue #180: quotes inside keys broke the YAML).
+    const keyNeedsQuotes =
+      (needsQuoting(key) && typeof parseScalar(key) !== 'string') ||
+      key.includes(': ') || key.includes('#') || key === '' ||
+      key.startsWith('"') || key.startsWith("'") || /[\n\r\t\\]/.test(key) || key.endsWith(':')
+    const keyStr = keyNeedsQuotes ? doubleQuote(key) : key
     if (value === null) {
       lines.push(pad + keyStr + ': null')
     } else if (typeof value === 'string' && value.includes('\n')) {

@@ -4,14 +4,22 @@ All notable changes to this project are documented in this file.
 
 This changelog tracks the recent evolution of the project by published release and notable published commits.
 
-## Unreleased
+## Published: `1.9.0`
+
+### Security
+- **Docker Run ↔ Compose: generated commands are fully shell-quoted.** Some Compose values (restart, mem_limit, dns, cap_add, log driver, ulimits, sysctls, the image, a string command, …) were emitted raw, so `$(...)` or `;` in them ran when the generated `docker run` command was pasted into a shell. Every argument is now single-quoted, backslashes included, and Compose mapping keys from `--log-opt` / `--sysctl` are quoted.
+- **Container image without `wget` and `ssl_client`.** Mitigates CVE-2025-60876 (busybox wget CRLF injection, no Alpine fix yet): nothing in the image used them, and the build now fails if either comes back (ADR 0007).
+- `css-what` forced to ^8.1.0 to close open advisories. The CI workflow token is limited to `contents: read`.
 
 ### Changed
-- **Solid 2.** The UI moved from Solid 1.9 to Solid 2.0 (`solid-js` 2.0.5, `@solidjs/web`, `@astrojs/solid-js` 8, `@solidjs/vite-plugin`, `@solidjs/testing-library` 1.0 RC). Tools look and behave as before.
+- **Solid 2.** The UI moved from Solid 1.9 to Solid 2.0 (`solid-js` 2.0.5, `@solidjs/web`, `@astrojs/solid-js` 8, `@solidjs/vite-plugin`, `@solidjs/testing-library` 1.0 RC). Tools look and behave as before. Each tool page now mounts its own island, so moving between tools without a page reload works under Solid 2.
+- **New home: BuildBandits.** The repository moved to [BuildBandits/tools-collection](https://github.com/BuildBandits/tools-collection) and [tools.buildbandits.com](https://tools.buildbandits.com) is the single public instance (ADR 0008); former domains redirect to it. New container images are published to `ghcr.io/buildbandits/tools-collection`, those up to v1.8.0 stay at `ghcr.io/amargiovanni/tools-collection`.
 
 ### Fixed
+- YAML Formatter: quoted keys containing `: ` (such as `"a: b": 1`) are read correctly in block and flow mappings, and keys with quotes or backslashes are escaped when converting JSON to YAML. Before, both gave wrong output without an error (#180).
 - CSV Viewer: a third click on a column header now clears the sort.
 - Cron Expression: the "ago" and "from now" labels follow a change of the reference time.
+- QR Code: the size selector shows the size actually used when the page loads.
 
 ## Published: `1.8.0`
 
