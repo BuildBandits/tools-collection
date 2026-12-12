@@ -88,6 +88,16 @@ export default function MyTool(props: Props) {
 }
 ```
 
+The UI runs on **Solid 2** (`solid-js` 2.x, `@solidjs/web`). If you know Solid 1, note these differences:
+
+- `createEffect` takes two functions: `createEffect(() => source(), (value) => { /* side effects */ })`. To derive a value, use `createMemo`.
+- A signal read right after its write returns the old value until the next microtask. Hand values on directly instead of reading them back (see `handleSort` in `CsvViewer.tsx`).
+- `onMount` is now `onSettled`, `<Suspense>` is now `<Loading>`, and `splitProps`/`mergeProps` are now `omit`/`merge`. `JSX` types come from `@solidjs/web`.
+- Write ARIA states as strings: `aria-pressed={on() ? 'true' : 'false'}`.
+- Do not read props or signals at the top of a component body. The dev server warns `STRICT_READ_UNTRACKED`.
+
+`node_modules/solid-js/CHEATSHEET.md` has the full API.
+
 ### 4. Wire it up
 
 - **Registry** — add entry to `src/config/tools.ts` (id, category, icon, keywords, path)

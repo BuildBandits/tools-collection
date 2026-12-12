@@ -1,4 +1,4 @@
-import { createSignal, For, Show, onCleanup } from 'solid-js'
+import { createSignal, For, Show, onCleanup, flush } from 'solid-js'
 import { Button } from '../ui/Button'
 import { FileInput } from '../ui/FileInput'
 import { Badge } from '../ui/Badge'
@@ -43,8 +43,12 @@ export default function HeicToJpg(props: Props) {
   // Set on unmount (e.g. ClientRouter navigation): stops the queue and discards late results
   let disposed = false
 
-  const update = (id: number, patch: Partial<Item>) =>
+  // The queue reads items() right after writing it; Solid 2 reads lag writes
+  // until the microtask, so each write is applied at once with flush().
+  const update = (id: number, patch: Partial<Item>) => {
     setItems((list) => list.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+    flush()
+  }
 
   const fail = (item: Item, code: string, message: string) => {
     const error = translateError(props.lang, { code, message })
@@ -94,6 +98,7 @@ export default function HeicToJpg(props: Props) {
       status: 'queued' as const,
     }))
     setItems((list) => [...list, ...added])
+    flush()
     void processQueue()
   }
 

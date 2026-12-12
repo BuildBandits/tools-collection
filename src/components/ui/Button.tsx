@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import type { JSX, ParentProps } from 'solid-js'
-import { splitProps } from 'solid-js'
+import type { ParentProps } from 'solid-js'
+import type { JSX } from '@solidjs/web'
 
 const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
@@ -37,27 +37,16 @@ interface ButtonProps extends ParentProps {
 }
 
 export function Button(props: ButtonProps) {
-  const [local, rest] = splitProps(props, [
-    'variant',
-    'size',
-    'disabled',
-    'class',
-    'onClick',
-    'type',
-    'children',
-    'aria-label',
-  ])
-
   return (
     <button
-      type={local.type ?? 'button'}
-      class={`${buttonVariants({ variant: local.variant, size: local.size })} ${local.class ?? ''}`}
-      disabled={local.disabled}
-      onClick={local.onClick}
-      aria-label={local['aria-label']}
-      data-primary-action={(local.variant ?? 'primary') === 'primary' ? '' : undefined}
+      type={props.type ?? 'button'}
+      class={`${buttonVariants({ variant: props.variant, size: props.size })} ${props.class ?? ''}`}
+      disabled={props.disabled}
+      onClick={props.onClick}
+      aria-label={props['aria-label']}
+      data-primary-action={(props.variant ?? 'primary') === 'primary' ? '' : undefined}
     >
-      {local.children}
+      {props.children}
     </button>
   )
 }

@@ -31,7 +31,7 @@ A printable **user manual** (PDF, English) describes every tool with a screensho
 | Layer | Technology |
 |---|---|
 | Meta-framework | [Astro](https://astro.build/) 7 — static site generation, per-page code splitting |
-| UI framework | [Solid.js](https://www.solidjs.com/) — fine-grained reactivity, zero virtual DOM |
+| UI framework | [Solid.js](https://www.solidjs.com/) 2 — fine-grained reactivity, zero virtual DOM |
 | Styling | [Tailwind CSS](https://tailwindcss.com/) 4 — `@theme` design tokens, theme switcher (light/dark/system) |
 | Type safety | TypeScript strict — `noUncheckedIndexedAccess`, zero `any` |
 | i18n | Type-safe JSON messages, compile-time key validation |
