@@ -453,3 +453,64 @@ describe('roundtrip tests', () => {
     }
   })
 })
+
+describe('quoted mapping keys (issue #180)', () => {
+  const parse = (yaml: string): unknown => {
+    const result = yamlToJson(yaml)
+    expect(result.ok).toBe(true)
+    return result.ok ? JSON.parse(result.value) : undefined
+  }
+
+  it('keeps ": " inside a double-quoted block key', () => {
+    expect(parse('"a: b": "1"')).toEqual({ 'a: b': '1' })
+  })
+
+  it('keeps ": " inside a single-quoted block key', () => {
+    expect(parse("'a: b': 1")).toEqual({ 'a: b': 1 })
+  })
+
+  it('still reads keys starting with # and values containing ": "', () => {
+    expect(parse('"#x": 2')).toEqual({ '#x': 2 })
+    expect(parse('k: "v: w"')).toEqual({ k: 'v: w' })
+  })
+
+  it('reads a quoted key with ": " whose value is on the next lines', () => {
+    expect(parse('"a: b":\n  c: 1')).toEqual({ 'a: b': { c: 1 } })
+  })
+
+  it('reads quoted keys with ": " in nested and sequence mappings', () => {
+    expect(parse('outer:\n  "a: b": 1\n  plain: 2')).toEqual({ outer: { 'a: b': 1, plain: 2 } })
+    expect(parse('- "a: b": 1\n  c: 2')).toEqual([{ 'a: b': 1, c: 2 }])
+  })
+
+  it('reads quoted keys with ":" in flow mappings', () => {
+    expect(parse('{"a: b": 1, \'c:d\': 2, e: 3}')).toEqual({ 'a: b': 1, 'c:d': 2, e: 3 })
+    expect(parse('x: {"a: b": "v: w"}')).toEqual({ x: { 'a: b': 'v: w' } })
+  })
+
+  it('honours escaped quotes inside quoted keys', () => {
+    expect(parse('"say \\"hi: there\\"": 1')).toEqual({ 'say "hi: there"': 1 })
+    expect(parse("'it''s: here': 1")).toEqual({ "it's: here": 1 })
+    expect(parse('{"a\\": b": 1}')).toEqual({ 'a": b': 1 })
+  })
+
+  it('round-trips keys with ": ", quotes and backslashes through jsonToYaml', () => {
+    const obj = {
+      'a: b': 1,
+      "it's: x": 'v: w',
+      'say "hi": now': true,
+      '"a" b': 2,
+      'back\\slash: y': 3,
+      '#x': 4,
+      nested: { 'p: q': [{ 'r: s': 1 }] },
+    }
+    const yaml = jsonToYaml(JSON.stringify(obj), 2)
+    expect(yaml.ok).toBe(true)
+    if (yaml.ok) expect(parse(yaml.value)).toEqual(obj)
+  })
+
+  it('does not read a quoted scalar containing ": " as a mapping', () => {
+    expect(parse('- "a: b"\n- c')).toEqual(['a: b', 'c'])
+    expect(parse('"a: b"')).toBe('a: b')
+  })
+})

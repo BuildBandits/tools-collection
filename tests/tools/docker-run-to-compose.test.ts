@@ -133,12 +133,21 @@ services:
       `docker run --log-driver json-file --log-opt 'a: b=1' --log-opt '#x=2' --sysctl 'k: v=3' nginx`
     )
     expect(result.ok).toBe(true)
-    // Asserted on text: the in-repo yamlToJson does not parse quoted keys
-    // that contain ": ", although the output is valid YAML.
     const yaml = result.ok ? result.value : ''
     expect(yaml).toContain(`        "a: b": "1"`)
     expect(yaml).toContain(`        "#x": "2"`)
     expect(yaml).toContain(`      "k: v": "3"`)
     expect(yaml).toContain(`      driver: json-file`)
+
+    // And the YAML reads back with the keys intact (issue #180)
+    const parsed = yamlToJson(yaml)
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    const service = Object.values(JSON.parse(parsed.value).services)[0] as {
+      logging: { options: Record<string, string> }
+      sysctls: Record<string, string>
+    }
+    expect(service.logging.options).toEqual({ 'a: b': '1', '#x': '2' })
+    expect(service.sysctls).toEqual({ 'k: v': '3' })
   })
 })
