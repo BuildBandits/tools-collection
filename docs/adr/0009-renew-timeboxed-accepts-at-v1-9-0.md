@@ -1,8 +1,8 @@
 # 0009 — Renew the time-boxed accepts at v1.9.0 and upgrade Alpine packages in the image
 
-**Status**: Proposed
+**Status**: Accepted
 **Date**: 2026-12-12
-**Deciders**: [maintainer — required]; Claude listed as drafter, not decider
+**Deciders**: Gioxx (maintainer), 2026-12-12; Claude listed as drafter, not decider
 
 ## Context
 
