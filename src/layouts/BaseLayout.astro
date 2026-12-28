@@ -14,9 +14,11 @@ interface Props {
   title: string
   description?: string
   lang: Language
+  /** Error pages: ask not to be indexed and declare no canonical or alternates. */
+  noindex?: boolean
 }
 
-const { title, description, lang } = Astro.props
+const { title, description, lang, noindex = false } = Astro.props
 const currentPath = Astro.url.pathname
 const siteBase = Astro.site ?? 'https://tools.example.com'
 const canonicalUrl = new URL(currentPath, siteBase).href
@@ -34,9 +36,10 @@ const altLinks = getOtherLanguages(lang).map((l) => ({
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang={lang} href={canonicalUrl} />
-    {altLinks.map(({ lang: l, href }) => (
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {!noindex && <link rel="alternate" hreflang={lang} href={canonicalUrl} />}
+    {!noindex && altLinks.map(({ lang: l, href }) => (
       <link rel="alternate" hreflang={l} href={href} />
     ))}
     <script is:inline src="/default-language.js"></script>

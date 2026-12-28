@@ -762,5 +762,8 @@
   "manual_title": "Benutzerhandbuch",
   "manual_language": "auf Englisch",
   "manual_pageAbbr": "S.",
-  "manual_pdfNote": "PDF, auf Englisch"
+  "manual_pdfNote": "PDF, auf Englisch",
+  "notFound_title": "Seite nicht gefunden",
+  "notFound_text": "Diese Adresse existiert nicht oder das Werkzeug wurde verschoben.",
+  "notFound_link": "Alle Werkzeuge ansehen"
 }

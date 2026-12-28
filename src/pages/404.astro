@@ -1,0 +1,39 @@
+---
+// Emitted as dist/404.html. Cloudflare Pages serves it with status 404 for unknown
+// paths (without it, Pages falls back to the root page with status 200); nginx does
+// the same through error_page. One file for every path, so it speaks all languages.
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { t, defaultLanguage, languages } from '../i18n'
+
+const lang = defaultLanguage
+const otherLangs = languages.filter((l) => l !== lang)
+---
+
+<BaseLayout
+  title={`${t(lang, 'notFound_title')} — ${t(lang, 'app_documentTitle')}`}
+  description={t(lang, 'notFound_text')}
+  lang={lang}
+  noindex
+>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a href="/" class="brand">
+        <span class="mark"></span>
+        <span class="word">{t(lang, 'app_title')}</span>
+      </a>
+    </div>
+  </header>
+  <main id="main-content" class="wrap notfound">
+    <span class="ws-eyebrow">404</span>
+    <h1>{t(lang, 'notFound_title')}</h1>
+    <p>{t(lang, 'notFound_text')} <a href={`/${lang}/`}>{t(lang, 'notFound_link')}</a></p>
+    <ul>
+      {otherLangs.map((l) => (
+        <li lang={l}>
+          <strong>{t(l, 'notFound_title')}.</strong> {t(l, 'notFound_text')}{' '}
+          <a href={`/${l}/`} hreflang={l}>{t(l, 'notFound_link')}</a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>
