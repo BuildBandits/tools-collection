@@ -762,5 +762,8 @@
   "manual_title": "User manual",
   "manual_language": "English",
   "manual_pageAbbr": "p.",
-  "manual_pdfNote": "PDF, in English"
+  "manual_pdfNote": "PDF, in English",
+  "notFound_title": "Page not found",
+  "notFound_text": "This address does not exist, or the tool has moved.",
+  "notFound_link": "See all tools"
 }
