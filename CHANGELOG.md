@@ -9,6 +9,9 @@ This changelog tracks the recent evolution of the project by published release a
 ### Fixed
 - Unknown URLs answer with status 404 and a page in all five languages. Before, the public instance answered 200 and sent visitors to the home page. The Docker image and the GitHub Pages landing get their own 404 page too (#217).
 
+### Security
+- `domutils` forced to ^4.1.2 to close six open advisories. It is only reached through `astro` and `svgo`.
+
 ## Published: `1.9.0`
 
 ### Security
